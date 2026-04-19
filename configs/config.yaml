@@ -1,0 +1,67 @@
+# configs/config.yaml
+# Development configuration — override with environment variables in production.
+
+app:
+  name: ride-admin-service
+  env: development
+  version: "1.0.0"
+
+http:
+  addr: ":8080"
+  read_timeout: 15s
+  write_timeout: 30s
+  shutdown_timeout: 10s
+  rate_limit: 200          # requests per window
+  rate_limit_window: 1m
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:5173"
+
+grpc:
+  addr: ":9090"
+
+database:
+  dsn: "postgres://admin:secret@localhost:5432/ride_admin?sslmode=disable"
+  max_conns: 20
+  min_conns: 2
+  max_conn_lifetime: 30m
+  max_conn_idle_time: 5m
+
+redis:
+  addrs:
+    - "localhost:6379"
+  password: ""
+  db: 0
+  pool_size: 20
+  cluster: false
+
+kafka:
+  brokers:
+    - "localhost:9092"
+  group_id: ride-admin-service
+  max_retries: 3
+
+aws:
+  region: ap-southeast-1
+  s3_bucket: ride-admin-media
+  s3_endpoint: "http://localhost:9000"   # MinIO for local dev
+  cdn_base_url: "http://localhost:9000/ride-admin-media"
+
+jwt:
+  secret: "dev-secret-change-in-production-must-be-32-chars"
+  issuer: ride-admin-service
+  expiry: 24h
+  mfa_required: false
+
+services:
+  coupon_service: "localhost:9001"
+  promotion_service: "localhost:9002"
+  member_service: "localhost:9003"
+  pricing_service: "localhost:9004"
+  pricing_signals_service: "localhost:9014"
+  partner_service: "http://localhost:9005"
+  notification_service: "localhost:9006"
+
+logging:
+  level: debug
+  format: console    # "json" in production
